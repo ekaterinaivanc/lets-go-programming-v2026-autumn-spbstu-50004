@@ -9,7 +9,7 @@ type handlerFunc func(ctx context.Context) error
 
 type Conveyer struct {
 	size      int
-	mu        sync.RWMutex
+	mutex     sync.RWMutex
 	channels  map[string]chan string
 	handlers  []handlerFunc
 	closeOnce sync.Once
@@ -18,7 +18,11 @@ type Conveyer struct {
 
 func New(size int) *Conveyer {
 	return &Conveyer{
-		size:     size,
-		channels: make(map[string]chan string),
+		size:      size,
+		mutex:     sync.RWMutex{},
+		channels:  make(map[string]chan string),
+		handlers:  make([]handlerFunc, 0),
+		closeOnce: sync.Once{},
+		stopped:   false,
 	}
 }
