@@ -85,6 +85,7 @@ func (conv *Conveyer) RegisterSeparator(
 
 	inputChan := conv.getOrCreateChan(input)
 	outputChans := make([]chan string, len(outputs))
+
 	for index, channelName := range outputs {
 		outputChans[index] = conv.getOrCreateChan(channelName)
 	}
@@ -116,6 +117,7 @@ func (conv *Conveyer) Run(ctx context.Context) error {
 	conv.mutex.RUnlock()
 
 	var workersGroup sync.WaitGroup
+
 	errChan := make(chan error, 1)
 
 	for _, currentHandler := range registeredHandlers {
