@@ -45,28 +45,28 @@ func (conv *Conveyer) Run(ctx context.Context) error {
 	}
 
 	cancelFunc()
-	conv.closeAllChannels()
+	close(conv.done)
 	workersGroup.Wait()
+	conv.closeAllChannels()
 
 	return runErr
 }
 
 func (conv *Conveyer) Send(input string, data string) error {
 	conv.mutex.RLock()
-	defer conv.mutex.RUnlock()
-
-	if conv.stopped {
-		return ErrConveyerStopped
-	}
-
 	targetChan, exists := conv.channels[input]
+	conv.mutex.RUnlock()
+
 	if !exists {
 		return fmt.Errorf("%w: %s", ErrChanNotFound, input)
 	}
 
-	targetChan <- data
-
-	return nil
+	select {
+	case <-conv.done:
+		return ErrConveyerStopped
+	case targetChan <- data:
+		return nil
+	}
 }
 
 func (conv *Conveyer) Recv(output string) (string, error) {

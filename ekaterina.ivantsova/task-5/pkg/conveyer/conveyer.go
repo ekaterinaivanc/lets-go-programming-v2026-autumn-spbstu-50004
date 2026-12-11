@@ -13,7 +13,7 @@ type Conveyer struct {
 	channels  map[string]chan string
 	handlers  []handlerFunc
 	closeOnce sync.Once
-	stopped   bool
+	done      chan struct{}
 }
 
 func New(size int) *Conveyer {
@@ -23,7 +23,7 @@ func New(size int) *Conveyer {
 		channels:  make(map[string]chan string),
 		handlers:  make([]handlerFunc, 0),
 		closeOnce: sync.Once{},
-		stopped:   false,
+		done:      make(chan struct{}),
 	}
 }
 
@@ -43,7 +43,6 @@ func (conv *Conveyer) closeAllChannels() {
 		conv.mutex.Lock()
 		defer conv.mutex.Unlock()
 
-		conv.stopped = true
 		for _, channel := range conv.channels {
 			close(channel)
 		}
