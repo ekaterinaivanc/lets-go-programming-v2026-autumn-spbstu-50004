@@ -13,6 +13,8 @@ import (
 
 //go:generate mockery --all --testonly --quiet --outpkg wifi_test --output .
 
+var errDevice = errors.New("device list unavailable")
+
 type wifiTestRow struct {
 	testName      string
 	interfaces    []*wifi.Interface
@@ -31,7 +33,8 @@ func parseTestMAC(t *testing.T, macStr string) net.HardwareAddr {
 }
 
 func TestGetAddresses(t *testing.T) {
-	errDevice := errors.New("device list unavailable")
+	t.Parallel()
+
 	macFirst := parseTestMAC(t, "00:11:22:33:44:55")
 	macSecond := parseTestMAC(t, "66:77:88:99:aa:bb")
 
@@ -52,6 +55,8 @@ func TestGetAddresses(t *testing.T) {
 
 	for _, testRow := range testTable {
 		t.Run(testRow.testName, func(subT *testing.T) {
+			subT.Parallel()
+
 			wifiMock := NewWiFiHandle(subT)
 			wifiMock.On("Interfaces").Return(testRow.interfaces, testRow.interfacesErr).Once()
 
@@ -72,7 +77,7 @@ func TestGetAddresses(t *testing.T) {
 }
 
 func TestGetNames(t *testing.T) {
-	errDevice := errors.New("device list unavailable")
+	t.Parallel()
 
 	testTable := []wifiTestRow{
 		{
@@ -91,6 +96,8 @@ func TestGetNames(t *testing.T) {
 
 	for _, testRow := range testTable {
 		t.Run(testRow.testName, func(subT *testing.T) {
+			subT.Parallel()
+
 			wifiMock := NewWiFiHandle(subT)
 			wifiMock.On("Interfaces").Return(testRow.interfaces, testRow.interfacesErr).Once()
 

@@ -10,6 +10,11 @@ import (
 	"github.com/ekaterinaivanc/task-6/internal/db"
 )
 
+var (
+	errSelect = errors.New("select execution error")
+	errCursor = errors.New("cursor reading error")
+)
+
 type dbTestRow struct {
 	testName    string
 	rowsData    []any
@@ -21,9 +26,6 @@ type dbTestRow struct {
 
 func runDBTests(t *testing.T, query string, getMethod func(db.DBService) ([]string, error)) {
 	t.Helper()
-
-	errSelect := errors.New("select execution error")
-	errCursor := errors.New("cursor reading error")
 
 	testTable := []dbTestRow{
 		{
@@ -51,6 +53,8 @@ func runDBTests(t *testing.T, query string, getMethod func(db.DBService) ([]stri
 
 	for _, testRow := range testTable {
 		t.Run(testRow.testName, func(subT *testing.T) {
+			subT.Parallel()
+
 			mockDB, dbMock, errOpen := sqlmock.New()
 			require.NoError(subT, errOpen)
 
@@ -87,12 +91,16 @@ func runDBTests(t *testing.T, query string, getMethod func(db.DBService) ([]stri
 }
 
 func TestGetNames(t *testing.T) {
+	t.Parallel()
+
 	runDBTests(t, "SELECT name FROM users", func(service db.DBService) ([]string, error) {
 		return service.GetNames()
 	})
 }
 
 func TestGetUniqueNames(t *testing.T) {
+	t.Parallel()
+
 	runDBTests(t, "SELECT DISTINCT name FROM users", func(service db.DBService) ([]string, error) {
 		return service.GetUniqueNames()
 	})
