@@ -15,14 +15,6 @@ import (
 
 var errDevice = errors.New("device list unavailable")
 
-type wifiTestRow struct {
-	testName      string
-	interfaces    []*wifi.Interface
-	interfacesErr error
-	expectedAddrs []net.HardwareAddr
-	expectedNames []string
-}
-
 func parseTestMAC(t *testing.T, macStr string) net.HardwareAddr {
 	t.Helper()
 
@@ -38,7 +30,12 @@ func TestGetAddresses(t *testing.T) {
 	macFirst := parseTestMAC(t, "00:11:22:33:44:55")
 	macSecond := parseTestMAC(t, "66:77:88:99:aa:bb")
 
-	testTable := []wifiTestRow{
+	testTable := []struct {
+		testName      string
+		interfaces    []*wifi.Interface
+		interfacesErr error
+		expectedAddrs []net.HardwareAddr
+	}{
 		{
 			testName: "valid_addresses",
 			interfaces: []*wifi.Interface{
@@ -79,7 +76,12 @@ func TestGetAddresses(t *testing.T) {
 func TestGetNames(t *testing.T) {
 	t.Parallel()
 
-	testTable := []wifiTestRow{
+	testTable := []struct {
+		testName      string
+		interfaces    []*wifi.Interface
+		interfacesErr error
+		expectedNames []string
+	}{
 		{
 			testName: "valid_names",
 			interfaces: []*wifi.Interface{
